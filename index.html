@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding Budget Planner — One Honest Total for the Whole Day</title>
+<meta name="description" content="A private, offline-first wedding budget planner: one total budget, category budgets with estimates, quotes and payments, a vendor payment schedule, and per-guest math that updates itself. No account. Data stays on your device.">
+<meta name="theme-color" content="#8e2a46">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="19" cy="26" r="11" fill="none" stroke-width="3.4"/>
+      <circle cx="30" cy="26" r="11" fill="none" stroke-width="3.4"/>
+      <path d="M24 6 L19.5 12 L24 15 L28.5 12 Z" fill="none" stroke-width="2.4" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <h1>Wedding Budget Planner</h1>
+      <p class="tagline">One honest total. Every dollar with a job.</p>
+    </div>
+  </div>
+  <p id="save-status" class="save-status" role="status" aria-live="polite"></p>
+</header>
+
+<nav class="jumpnav" aria-label="Sections">
+  <a href="#dashboard">Dashboard</a>
+  <a href="#budget">Budget</a>
+  <a href="#payments">Payments</a>
+  <a href="#data"><span class="nav-full">Setup &amp; Backup</span><span class="nav-short">Backup</span></a>
+</nav>
+
+<main id="main">
+  <!-- ======================= DASHBOARD ======================= -->
+  <section id="dashboard" class="card">
+    <h2><span class="kicker">Where the wedding stands</span>Dashboard</h2>
+    <div id="dash-empty" class="empty-state">
+      <svg viewBox="0 0 64 64" class="empty-art" aria-hidden="true">
+        <circle cx="26" cy="36" r="13" fill="none" stroke-width="3"/>
+        <circle cx="39" cy="36" r="13" fill="none" stroke-width="3"/>
+        <path d="M32 8 L26 16 L32 20 L38 16 Z" fill="none" stroke-width="2.4" stroke-linejoin="round"/>
+      </svg>
+      <p><strong>No wedding planned yet.</strong></p>
+      <p>Set your date and total budget in Setup below, add your first budget line — or load the fictional sample wedding to watch the planner work.</p>
+      <button type="button" class="btn btn-primary" data-scrollto="#data">Start with Setup</button>
+      <button type="button" class="btn" id="btn-sample-top">Load sample wedding</button>
+    </div>
+    <div id="dash-body" hidden>
+      <div id="countdown-banner" class="countdown-banner">
+        <div class="cd-main"><span id="cd-days">—</span><small id="cd-label">days to go</small></div>
+        <div class="cd-side">
+          <p id="cd-names" class="cd-names"></p>
+          <p id="cd-date" class="cd-date"></p>
+        </div>
+      </div>
+      <div class="dash-grid">
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-track" cx="60" cy="60" r="52"/>
+            <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="52"/>
+          </svg>
+          <div class="ring-center">
+            <span id="dash-pct">0%</span>
+            <small>of budget assigned</small>
+          </div>
+        </div>
+        <dl class="dash-stats">
+          <div><dt>Total budget</dt><dd id="dash-budget" class="big-num">$0</dd></div>
+          <div><dt>Committed</dt><dd id="dash-committed">$0</dd></div>
+          <div><dt>Paid so far</dt><dd id="dash-paid">$0</dd></div>
+          <div><dt>Still owed</dt><dd id="dash-owed">$0</dd></div>
+          <div><dt>Remaining to assign</dt><dd id="dash-remaining" class="accent-num">$0</dd></div>
+          <div><dt>Cost per guest</dt><dd id="dash-perguest">—</dd></div>
+        </dl>
+      </div>
+      <div class="progress-track" aria-hidden="true"><div id="dash-bar" class="progress-fill"></div></div>
+      <p id="dash-over" class="over-line" hidden></p>
+      <p id="dash-next" class="muted"></p>
+      <p id="dash-overdue" class="over-line" hidden></p>
+      <p id="dash-backup-line" class="backup-line"></p>
+    </div>
+  </section>
+
+  <!-- ======================= BUDGET ======================= -->
+  <section id="budget" class="card">
+    <h2><span class="kicker">Estimates, quotes, and what&rsquo;s paid</span>Budget by Category</h2>
+    <p class="muted">Start with an estimate. When a vendor quotes you, add the quote — the plan switches to the real number everywhere. Per-guest lines (like catering) re-price themselves whenever your guest count changes.</p>
+    <div id="category-list"></div>
+    <div id="budget-empty" class="empty-state slim" hidden>
+      <p>Nothing here yet. Add your first line with the form below — the venue is a good place to start.</p>
+    </div>
+
+    <form id="item-form" class="item-form">
+      <h3 id="item-form-title">Add a budget line</h3>
+      <input type="hidden" id="f-id">
+      <div class="form-grid">
+        <label class="wide">What is it?
+          <input id="f-name" type="text" placeholder="e.g. Garden venue rental" autocomplete="off" required>
+        </label>
+        <label>Category
+          <select id="f-category"></select>
+        </label>
+        <label>Vendor (optional)
+          <input id="f-vendor" type="text" placeholder="e.g. Rosewood Gardens" autocomplete="off">
+        </label>
+        <label>Estimated cost ($)
+          <input id="f-est" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" required>
+        </label>
+        <label>Quoted cost ($, optional)
+          <input id="f-quoted" type="number" min="0" step="0.01" inputmode="decimal" placeholder="What the vendor actually charges">
+        </label>
+        <label>Paid so far ($)
+          <input id="f-paid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+        </label>
+        <label class="check-label">
+          <input id="f-perguest" type="checkbox">
+          <span>Priced <strong>per guest</strong> (amounts above are per person)</span>
+        </label>
+        <label class="wide">Note (optional)
+          <input id="f-note" type="text" placeholder="e.g. includes tables, chairs, getting-ready suites" autocomplete="off">
+        </label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="item-submit">Add line</button>
+        <button type="button" class="btn btn-ghost" id="item-cancel" hidden>Cancel edit</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ======================= PAYMENTS ======================= -->
+  <section id="payments" class="card">
+    <h2><span class="kicker">In the order the money lands</span>Vendor Payment Schedule</h2>
+    <div id="pay-summary" class="pay-summary"></div>
+    <div id="payment-list"></div>
+    <div id="payment-empty" class="empty-state slim" hidden>
+      <p>No payments scheduled yet. When you book a vendor, add each deposit and balance here with its due date — the planner keeps the order (and the final-two-weeks pile-up) visible.</p>
+    </div>
+
+    <form id="payment-form" class="item-form">
+      <h3 id="payment-form-title">Add a payment</h3>
+      <input type="hidden" id="p-id">
+      <div class="form-grid">
+        <label class="wide">Payment
+          <input id="p-label" type="text" placeholder="e.g. Venue balance" autocomplete="off" required>
+        </label>
+        <label>Vendor (optional)
+          <input id="p-vendor" type="text" placeholder="e.g. Rosewood Gardens" autocomplete="off">
+        </label>
+        <label>Amount ($)
+          <input id="p-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" required>
+        </label>
+        <label>Due date
+          <input id="p-due" type="date" required>
+        </label>
+        <label class="check-label">
+          <input id="p-paid" type="checkbox">
+          <span>Already paid</span>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="payment-submit">Add payment</button>
+        <button type="button" class="btn btn-ghost" id="payment-cancel" hidden>Cancel edit</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ======================= SETUP & DATA ======================= -->
+  <section id="data" class="card">
+    <h2><span class="kicker">The big three numbers</span>Setup &amp; Backup</h2>
+    <form id="setup-form" class="item-form no-top">
+      <div class="form-grid">
+        <label class="wide">Couple&rsquo;s names
+          <input id="s-names" type="text" placeholder="e.g. June &amp; Alex" autocomplete="off">
+        </label>
+        <label>Wedding date
+          <input id="s-date" type="date">
+        </label>
+        <label>Total budget ($)
+          <input id="s-budget" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 28000">
+        </label>
+        <label>Guest count (planning number)
+          <input id="s-guests" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 120">
+        </label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save setup</button>
+      </div>
+      <p class="muted">Rule of the house: set the total first, then give every dollar a job. Changing the guest count re-prices every per-guest line instantly.</p>
+    </form>
+
+    <h3 class="subhead">Backup &amp; reset</h3>
+    <div class="backup-panel" id="backup-panel">
+      <div class="backup-panel-text">
+        <strong id="backup-status-title">No backup yet</strong>
+        <p id="backup-status-text"></p>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-export-2">Export backup</button>
+    </div>
+    <p class="muted">Backup files are not encrypted — keep them somewhere private. Anyone with the file can read your plan.</p>
+    <p>Everything lives only in this browser, on this device. Browser storage can be cleared by your browser or device at any time — without a backup file, your plan would be gone. Export a backup before switching phones or browsers, and import it there to pick up exactly where you left off.</p>
+    <div class="data-actions">
+      <button type="button" class="btn" id="btn-export">Export backup</button>
+      <button type="button" class="btn" id="btn-import">Import backup</button>
+      <input type="file" id="file-import" accept="application/json,.json" hidden>
+      <button type="button" class="btn" id="btn-sample">Load sample wedding</button>
+      <button type="button" class="btn btn-danger" id="btn-clear">Clear everything</button>
+    </div>
+    <div class="card-actions">
+      <button type="button" class="btn btn-print" id="btn-print">Print budget summary</button>
+    </div>
+    <p class="muted">This planner is an organizing tool, not financial or legal advice. Figures are estimates from the numbers you enter.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Wedding Budget Planner · Works fully offline · No account, no tracking · <a href="./privacy.html">Privacy</a></p>
+</footer>
+
+<!-- ======================= PRINT SHEET ======================= -->
+<div id="print-sheet" aria-hidden="true"></div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="./budget.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
