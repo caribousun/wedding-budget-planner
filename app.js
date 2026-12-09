@@ -511,18 +511,19 @@
     reader.readAsText(file);
   });
 
-  /* Fictional sample — June & Alex's $28,000 garden wedding for 120
-     guests, from the Tuckory Wedding Planner's worked example. The
-     wedding date is set ~6 months out (next Saturday) so the
-     countdown and due dates read live whenever the sample is loaded. */
-  function sampleRecord() {
-    var target = new Date(Date.now() + 185 * 86400000);
+  /* Sample wedding dates sit a fixed span out (next Saturday) so the
+     countdown and due dates read live whenever a sample is loaded. */
+  function sampleWeddingDate(daysOut) {
+    var target = new Date(Date.now() + daysOut * 86400000);
     target.setDate(target.getDate() + ((6 - target.getDay() + 7) % 7)); // next Saturday
-    function iso(d) {
-      function pad(n) { return (n < 10 ? '0' : '') + n; }
-      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-    }
-    var wedding = iso(target);
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    return target.getFullYear() + '-' + pad(target.getMonth() + 1) + '-' + pad(target.getDate());
+  }
+
+  /* Fictional sample — June & Alex's $28,000 garden wedding for 120
+     guests, from the Tuckory Wedding Planner's worked example. */
+  function sampleRecord() {
+    var wedding = sampleWeddingDate(185);
     function item(category, name, vendor, est, quoted, paid, perGuest, note) {
       return {
         id: uid() + category, category: category, name: name, vendor: vendor,
@@ -569,15 +570,58 @@
     };
   }
 
-  function loadSample() {
+  /* Second fictional sample — Sam & Riley's $8,000 micro wedding for
+     30 guests, so smaller weddings see their own scale in the planner.
+     Figures (verified in verify-micro-sample.js): committed $5,560,
+     paid $925 — the deposits — with $2,440 of the budget still free. */
+  function microSampleRecord() {
+    var wedding = sampleWeddingDate(120);
+    function item(category, name, vendor, est, quoted, paid, perGuest, note) {
+      return {
+        id: uid() + category, category: category, name: name, vendor: vendor,
+        estimatedCents: est, quotedCents: quoted, paidCents: paid,
+        perGuest: !!perGuest, note: note || ''
+      };
+    }
+    function pay(label, vendor, amount, dueInDays, paid) {
+      return { id: uid() + label.replace(/\W/g, ''), label: label, vendor: vendor, amountCents: amount, dueDate: isoPlusDays(wedding, dueInDays), paid: !!paid };
+    }
+    return {
+      version: 1,
+      settings: { coupleNames: 'Sam & Riley', weddingDate: wedding, totalBudgetCents: 800000, guestCount: 30 },
+      items: [
+        item('venue', 'Community hall rental', 'Maple Street Hall', 150000, 140000, 35000, false, 'Friday evening + Saturday; tables & chairs included'),
+        item('catering', 'Catering', 'Olive & Thyme Kitchen', 4500, 4200, 30000, true, '$42 a head'),
+        item('attire', 'Attire & alterations', '', 90000, null, 0),
+        item('photo', 'Photography (4 hours)', 'Harbor Light Photo', 120000, 110000, 27500),
+        item('cake', 'Bakery cake', 'Sugar Pine Bakery', 35000, null, 0),
+        item('music', 'Speaker rental & playlist', '', 15000, null, 0),
+        item('decor', 'Decor & rentals (DIY)', '', 40000, null, 0)
+      ],
+      payments: [
+        pay('Venue deposit', 'Maple Street Hall', 35000, -120, true),
+        pay('Catering deposit', 'Olive & Thyme Kitchen', 30000, -90, true),
+        pay('Photographer deposit', 'Harbor Light Photo', 27500, -90, true),
+        pay('Venue balance', 'Maple Street Hall', 105000, -14, false)
+      ],
+      lastBackupAt: null,
+      sampleMode: true
+    };
+  }
+
+  function loadSample(kind) {
     if (recordHasContent() &&
         !window.confirm('Load the fictional sample wedding? This replaces what you have entered.')) return;
-    record = sampleRecord();
+    record = kind === 'micro' ? microSampleRecord() : sampleRecord();
     save(); resetItemForm(); resetPayForm(); fillSetup(); render();
-    toast('Sample loaded — June & Alex, $28,000, 120 guests.');
+    toast(kind === 'micro'
+      ? 'Sample loaded — Sam & Riley, $8,000, 30 guests.'
+      : 'Sample loaded — June & Alex, $28,000, 120 guests.');
   }
-  $('btn-sample').addEventListener('click', loadSample);
-  $('btn-sample-top').addEventListener('click', loadSample);
+  $('btn-sample').addEventListener('click', function () { loadSample('classic'); });
+  $('btn-sample-top').addEventListener('click', function () { loadSample('classic'); });
+  $('btn-sample-micro').addEventListener('click', function () { loadSample('micro'); });
+  $('btn-sample-micro-top').addEventListener('click', function () { loadSample('micro'); });
 
   $('btn-clear').addEventListener('click', function () {
     if (!recordHasContent()) { toast('Nothing to clear.'); return; }
