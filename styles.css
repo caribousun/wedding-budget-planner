@@ -25,19 +25,32 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0;
   font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
-  background: var(--paper);
+  background-color: var(--paper);
+  /* Subtle petal-damask texture: layered soft radial petals over ivory.
+     Pure CSS gradients — no image requests, fully offline. */
+  background-image:
+    radial-gradient(ellipse 14px 22px at 24px 30px, rgba(178, 58, 91, 0.045) 58%, transparent 62%),
+    radial-gradient(ellipse 22px 14px at 84px 96px, rgba(201, 162, 75, 0.05) 58%, transparent 62%),
+    radial-gradient(ellipse 12px 18px at 130px 22px, rgba(178, 58, 91, 0.035) 58%, transparent 62%),
+    radial-gradient(ellipse 18px 12px at 44px 128px, rgba(142, 42, 70, 0.04) 58%, transparent 62%);
+  background-size: 168px 168px;
   color: var(--ink);
   line-height: 1.45;
 }
 
 /* ---------- header ---------- */
 .topbar {
-  background: linear-gradient(135deg, var(--rose-800), var(--rose-900) 72%);
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(ellipse 340px 150px at 88% 30%, rgba(201, 162, 75, 0.20), transparent 65%),
+    radial-gradient(ellipse 260px 130px at 6% 110%, rgba(246, 217, 224, 0.14), transparent 60%),
+    linear-gradient(135deg, var(--rose-700), var(--rose-800) 42%, var(--rose-900) 78%);
   color: #fff;
   padding: 20px 18px 18px;
   display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
 }
-.brand { display: flex; gap: 14px; align-items: center; max-width: 1060px; }
+.brand { display: flex; gap: 14px; align-items: center; max-width: 1060px; position: relative; z-index: 2; }
+.save-status { position: relative; z-index: 2; }
 .brand-mark { width: 52px; height: 52px; flex: none; }
 .brand-mark circle:first-of-type { stroke: var(--gold); }
 .brand-mark circle:nth-of-type(2) { stroke: #f3c6d3; }
@@ -151,7 +164,7 @@ main > * { min-width: 0; }
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
   gap: 12px 20px; margin: 0; flex: 1 1 280px; min-width: 0;
 }
-.dash-stats dt { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.dash-stats dt { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-deep); }
 .dash-stats dd { margin: 2px 0 0; font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .dash-stats .big-num { font-size: 1.6rem; color: var(--rose-900); }
 .dash-stats .accent-num { color: var(--rose-800); }
@@ -263,4 +276,236 @@ input[type="text"], input[type="number"], input[type="date"], select {
   #print-sheet .ps-band div span { display: block; font-size: 9pt; text-transform: uppercase; letter-spacing: 0.08em; color: #444; }
   #print-sheet .ps-band div strong { font-size: 15pt; }
   #print-sheet .ps-note { font-size: 9.5pt; color: #444; margin-top: 14pt; }
+}
+
+/* ================================================================
+   VISUAL ENRICHMENT — designed components, motion, illustration.
+   Screen only: everything here lives in the topbar or <main>,
+   which print already hides; the print sheet keeps its own rules.
+   ================================================================ */
+
+/* ---------- hero art (topbar) ---------- */
+.hero-art {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 1;
+}
+.hero-rings circle { stroke: rgba(240, 212, 138, 0.30); }
+.hero-rings circle:nth-of-type(2) { stroke: rgba(243, 198, 211, 0.30); }
+.hero-rings path { stroke: rgba(240, 212, 138, 0.4); }
+.sprig { stroke: rgba(243, 198, 211, 0.5); fill: rgba(243, 198, 211, 0.16); }
+.sprig path:first-child { fill: none; }
+.sprig circle { fill: rgba(240, 212, 138, 0.55); stroke: none; }
+.sprig-tr { transform: translate(6px, 4px); }
+.float-petal { fill: rgba(246, 217, 224, 0.35); animation: petal-drift 7s ease-in-out infinite; }
+.fp2 { animation-delay: -2.2s; animation-duration: 8.5s; }
+.fp3 { animation-delay: -4.5s; animation-duration: 6.4s; }
+.fp4 { animation-delay: -1.4s; animation-duration: 9.2s; }
+@keyframes petal-drift {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 5px -9px; rotate: 7deg; }
+}
+.brand-mark { filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)); }
+.topbar h1 { text-shadow: 0 1px 10px rgba(95, 31, 51, 0.45); }
+
+/* ---------- card depth + entrance ---------- */
+.card {
+  background: linear-gradient(180deg, #ffffff 0%, #fffdf9 100%);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(95, 31, 51, 0.05), 0 10px 28px -12px rgba(95, 31, 51, 0.22);
+  position: relative;
+}
+.card::before {
+  /* ornamental divider flourish riding the top edge of each card */
+  content: ''; position: absolute; top: -1px; left: 50%; transform: translateX(-50%);
+  width: 118px; height: 3px; border-radius: 0 0 6px 6px;
+  background: linear-gradient(90deg, transparent, var(--gold) 30%, var(--rose-700) 50%, var(--gold) 70%, transparent);
+}
+.card::after {
+  content: ''; position: absolute; top: 5px; left: 50%;
+  width: 7px; height: 7px; transform: translateX(-50%) rotate(45deg);
+  background: var(--gold); border-radius: 1.5px;
+  box-shadow: 0 0 0 3px #fffdf9;
+}
+html.fx .card { opacity: 0; transform: translateY(14px); }
+html.fx .card.inview {
+  opacity: 1; transform: none;
+  transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+.card h2 {
+  padding-bottom: 10px; margin-bottom: 16px;
+  background:
+    radial-gradient(circle 3px at calc(100% - 4px) 68%, var(--gold) 96%, transparent),
+    linear-gradient(90deg, var(--gold) 0%, var(--petal) 55%, transparent 82%)
+    left bottom / 100% 2px no-repeat;
+}
+
+/* ---------- buttons: micro-interactions ---------- */
+.btn, .btn-mini {
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 6px 14px -6px rgba(95, 31, 51, 0.4); }
+.btn:active, .btn-mini:active { transform: translateY(0) scale(0.97); }
+.btn-mini:hover { border-color: var(--gold); background: var(--gold-soft); transform: translateY(-1px); }
+.btn-primary { background: linear-gradient(135deg, var(--rose-700), var(--rose-800)); box-shadow: 0 4px 12px -4px rgba(142, 42, 70, 0.55); }
+.btn-primary:hover { background: linear-gradient(135deg, var(--rose-800), var(--rose-900)); }
+.btn-print { background: linear-gradient(135deg, var(--rose-800), var(--rose-900)); }
+
+/* ---------- empty-state illustration ---------- */
+.empty-art.scene { width: 168px; height: 84px; }
+.empty-art.spot { width: 84px; height: 74px; display: block; }
+.empty-state.slim .empty-art { margin-bottom: 4px; }
+.ea-rings circle { stroke: var(--rose-700); }
+.ea-rings path { stroke: var(--gold-dark); }
+.ea-cake { stroke: var(--rose-800); }
+.ea-bouquet { stroke: var(--rose-700); }
+.ea-bouquet circle { fill: var(--rose-soft); }
+.ea-bouquet circle:nth-of-type(4), .ea-bouquet circle:nth-of-type(5) { fill: var(--gold-soft); }
+.ea-cal { stroke: var(--rose-800); }
+.ea-cal path:last-of-type { stroke: var(--gold-dark); }
+
+/* ---------- countdown ring ---------- */
+.countdown-banner {
+  background:
+    radial-gradient(ellipse 220px 120px at 92% 0%, rgba(201, 162, 75, 0.25), transparent 65%),
+    linear-gradient(135deg, var(--rose-700), var(--rose-800) 45%, var(--rose-900));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 24px -14px rgba(95, 31, 51, 0.6);
+}
+.cd-ringwrap { position: relative; width: 104px; height: 104px; }
+.cd-ring { width: 104px; height: 104px; transform: rotate(-90deg); }
+.cd-ring circle { fill: none; stroke-width: 6; }
+.cd-track { stroke: rgba(255, 255, 255, 0.18); }
+.cd-fill {
+  stroke: var(--gold); stroke-linecap: round;
+  stroke-dasharray: 100; stroke-dashoffset: 100;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+.cd-petals path { fill: rgba(246, 217, 224, 0.85); }
+.cd-ringwrap span {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 2.35rem;
+}
+.cd-main small { margin-top: 8px; }
+
+/* ---------- dashboard ring petals ---------- */
+.ring-petals {
+  fill: none; stroke: var(--gold); stroke-width: 11; stroke-linecap: round;
+  stroke-dasharray: 0.1 3.233;
+}
+.ring-cover {
+  fill: none; stroke: #fffdf9; stroke-width: 12.5;
+  stroke-dasharray: 100; stroke-dashoffset: -100;
+  transition: stroke-dashoffset 0.6s ease;
+}
+.ring-center span { animation: num-pop 0.35s ease; }
+@keyframes num-pop { 0% { transform: scale(0.92); } 100% { transform: scale(1); } }
+.dash-stats > div {
+  background: linear-gradient(180deg, var(--rose-soft), #fff);
+  border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px;
+}
+
+/* ---------- gauge + composition ---------- */
+.dash-visuals {
+  display: grid; gap: 18px; margin-top: 20px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 720px) {
+  .dash-visuals { grid-template-columns: 250px 1fr; align-items: start; }
+}
+.gauge-wrap {
+  background: linear-gradient(180deg, #fff, var(--rose-soft));
+  border: 1px solid var(--line); border-radius: 14px;
+  padding: 14px 14px 10px; text-align: center; position: relative;
+}
+.gauge { width: 168px; height: 100px; max-width: 100%; }
+.gauge path { fill: none; stroke-linecap: round; }
+.gauge-track { stroke: var(--petal); stroke-width: 11; }
+.gauge-fill {
+  stroke: var(--rose-700); stroke-width: 11;
+  stroke-dasharray: 100; stroke-dashoffset: 100;
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+.gauge-fill.over { stroke: var(--red); }
+.gauge-ticks path { stroke: var(--gold-dark); stroke-width: 2; fill: none; }
+.gauge-center { margin-top: -52px; position: relative; }
+.gauge-center span {
+  font-size: 1.45rem; font-weight: 800; color: var(--rose-900);
+  font-variant-numeric: tabular-nums; display: block; line-height: 1.1;
+}
+.gauge-center small { color: var(--muted-deep); font-weight: 600; font-size: 0.78rem; }
+.gauge-cap { margin: 8px 0 2px; font-size: 0.8rem; color: var(--muted-deep); }
+.comp-wrap {
+  background: linear-gradient(180deg, #fff, #fffaf3);
+  border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+}
+.mini-head {
+  margin: 0 0 10px; font-size: 0.78rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-dark);
+  font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+.comp-bar {
+  display: flex; height: 26px; border-radius: 999px; overflow: hidden;
+  background: var(--rose-soft); box-shadow: inset 0 1px 3px rgba(95, 31, 51, 0.18);
+}
+.comp-seg {
+  height: 100%; min-width: 0; width: 0;
+  transition: width 0.8s cubic-bezier(0.22, 0.8, 0.3, 1);
+  box-shadow: inset -1.5px 0 0 rgba(255, 255, 255, 0.55);
+}
+.comp-legend { display: flex; flex-wrap: wrap; gap: 7px 8px; margin-top: 12px; }
+.comp-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #fff; border: 1px solid var(--line); border-radius: 999px;
+  padding: 4px 10px 4px 5px; font-size: 0.8rem; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.comp-chip .chip-ic {
+  width: 22px; height: 22px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; color: #fff;
+}
+.comp-chip .chip-ic .ic { width: 13px; height: 13px; }
+.comp-chip .chip-amt { color: var(--muted); font-weight: 700; }
+.comp-empty { color: var(--muted-deep); font-size: 0.88rem; margin: 2px 0; }
+
+/* ---------- category + row iconography ---------- */
+.ic { width: 20px; height: 20px; display: block; }
+.cat-head { align-items: center; border-bottom: none; }
+.cat-head .cat-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cat-ic {
+  width: 38px; height: 38px; flex: none; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fdf1f4, var(--petal));
+  border: 1.5px solid var(--gold);
+  color: var(--rose-800);
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 6px rgba(95, 31, 51, 0.14);
+}
+.cat-ic .ic { width: 20px; height: 20px; }
+.cat-head .cat-rule {
+  flex: 1 1 30px; height: 2px; min-width: 18px;
+  background: linear-gradient(90deg, var(--gold), var(--petal), transparent);
+  border-radius: 2px;
+}
+.item-row, .pay-row {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.item-row:hover, .pay-row:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 8px 18px -10px rgba(95, 31, 51, 0.35);
+}
+
+/* ---------- toast entrance ---------- */
+.toast { animation: toast-in 0.3s cubic-bezier(0.22, 0.8, 0.3, 1); }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ---------- print sheet: art-directed, no screen effects ---------- */
+@media print {
+  #print-sheet .ps-orn { text-align: center; margin-bottom: 4pt; }
+  #print-sheet .ps-orn svg { width: 58pt; height: 30pt; }
+  #print-sheet h1 { text-align: center; }
+  #print-sheet .ps-sub { text-align: center; }
+  #print-sheet th {
+    background: #faedef; color: #5f1f33; border-color: #cbb;
+    text-transform: uppercase; font-size: 8.5pt; letter-spacing: 0.07em;
+  }
+  #print-sheet td { border-color: #ddd; }
+  #print-sheet tbody tr:nth-child(even) td { background: #fdf8f3; }
 }

@@ -7,7 +7,7 @@
    ever consults this app's own cache, never the origin-wide cache
    storage. */
 const CACHE_PREFIX = 'wedding-budget-planner-';
-const CACHE = 'wedding-budget-planner-v2';
+const CACHE = 'wedding-budget-planner-v3';
 const SHELL = [
   './',
   './index.html',

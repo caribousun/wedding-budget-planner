@@ -60,6 +60,61 @@
   function fmt(cents) {
     return (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
   }
+
+  /* ---------------- iconography (inline SVG, offline) ---------------- */
+  var ICON_PATHS = {
+    venue: '<path d="M4 21V10.5L12 4l8 6.5V21"/><path d="M2.5 21h19"/><path d="M10 21v-5.2a2 2 0 0 1 4 0V21"/>',
+    catering: '<path d="M4 17a8 8 0 0 1 16 0"/><path d="M2.5 20.5h19"/><path d="M12 9V7.6"/><circle cx="12" cy="6" r="1.1"/>',
+    attire: '<path d="M9.2 3.5c0 1.9 1.2 2.9 2.8 2.9s2.8-1 2.8-2.9"/><path d="M9.6 6.4 7.2 12.8 5.2 20.5h13.6l-2-7.7L14.4 6.4"/><path d="M7.2 12.8h9.6"/>',
+    photo: '<rect x="3" y="7.5" width="18" height="12.5" rx="2"/><circle cx="12" cy="13.7" r="3.4"/><path d="M9 7.5 10.2 5h3.6L15 7.5"/>',
+    flowers: '<circle cx="12" cy="11.6" r="2.1"/><circle cx="12" cy="6.2" r="2.3"/><circle cx="16.9" cy="9.4" r="2.3"/><circle cx="15.3" cy="15.4" r="2.3"/><circle cx="8.7" cy="15.4" r="2.3"/><circle cx="7.1" cy="9.4" r="2.3"/><path d="M12 18.6c0 1.2-.4 2-.9 2.9"/>',
+    music: '<path d="M9.5 18.3V6.2L19.5 4v11.3"/><circle cx="6.8" cy="18.3" r="2.7"/><circle cx="16.8" cy="15.3" r="2.7"/>',
+    cake: '<path d="M4 20.5h16"/><path d="M5.2 20.5v-4h13.6v4"/><path d="M8.2 16.5V13h7.6v3.5"/><path d="M12 13v-2.4"/><path d="M12 8.4c.95-1.05.95-2 0-3.1-.95 1.1-.95 2.05 0 3.1Z"/>',
+    decor: '<path d="M12 3.2 13.7 8.4 19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.6Z"/><path d="M18.6 15.6l.75 2.1 2.1.75-2.1.75-.75 2.1-.75-2.1-2.1-.75 2.1-.75Z"/>',
+    rings: '<circle cx="9.3" cy="14.6" r="5.4"/><circle cx="14.7" cy="14.6" r="5.4"/><path d="M12 3.4 9.8 6.4 12 8l2.2-1.6Z"/>',
+    stationery: '<rect x="3" y="6" width="18" height="12.5" rx="2"/><path d="M3.6 7.6 12 13.2l8.4-5.6"/>',
+    other: '<path d="M12 20.2S5 15.7 3.2 11.4C1.9 8.1 3.7 4.9 6.8 4.9c1.9 0 3.3 1 5.2 3.2 1.9-2.2 3.3-3.2 5.2-3.2 3.1 0 4.9 3.2 3.6 6.5C19 15.7 12 20.2 12 20.2Z"/>',
+    calendar: '<rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M3.5 10h17"/><path d="M8 3.5v4M16 3.5v4"/><path d="M8.6 15.1l2.2 2.2 4.1-4.2"/>'
+  };
+  function icon(name) {
+    return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+      (ICON_PATHS[name] || ICON_PATHS.other) + '</g></svg>';
+  }
+  /* Segment colors for the composition bar, in palette order. */
+  var COMP_COLORS = ['#b23a5b', '#c9a24b', '#8e2a46', '#d98ca6', '#856a22', '#e0b184', '#7a4a5e', '#d9a441', '#a86b7d', '#5f1f33', '#c47b93'];
+
+  /* ---------------- motion ---------------- */
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* Count-up: animate a numeric value on an element, always landing
+     exactly on the formatter's final string. Short (220ms) and
+     ease-out; instant under prefers-reduced-motion. */
+  function animateNumber(el, to, format) {
+    if (!el) return;
+    var from = (typeof el._shownVal === 'number') ? el._shownVal : 0;
+    if (reduceMotion || from === to) {
+      if (el._raf) cancelAnimationFrame(el._raf);
+      el._raf = null;
+      el.textContent = format(to);
+      el._shownVal = to;
+      return;
+    }
+    if (el._raf) cancelAnimationFrame(el._raf);
+    var start = null, dur = 220;
+    function step(ts) {
+      if (start === null) start = ts;
+      var k = Math.min(1, (ts - start) / dur);
+      var e = 1 - Math.pow(1 - k, 3);
+      var val = from + (to - from) * e;
+      el.textContent = format(val);
+      el._shownVal = val;
+      if (k < 1) { el._raf = requestAnimationFrame(step); }
+      else { el.textContent = format(to); el._shownVal = to; el._raf = null; }
+    }
+    el._raf = requestAnimationFrame(step);
+  }
+  function animateMoney(el, cents) {
+    animateNumber(el, cents, function (v) { return fmt(Math.round(v)); });
+  }
   function toCents(v) {
     if (v === '' || v === null || v === undefined) return null;
     var n = parseFloat(v);
@@ -118,18 +173,89 @@
       $('cd-date').textContent = B.dateLabel(s.weddingDate);
     }
 
-    $('dash-budget').textContent = fmt(t.budgetCents);
-    $('dash-committed').textContent = fmt(t.committedCents);
-    $('dash-paid').textContent = fmt(t.paidCents);
-    $('dash-owed').textContent = fmt(t.stillOwedCents);
-    $('dash-remaining').textContent = fmt(t.remainingCents);
+    animateMoney($('dash-budget'), t.budgetCents);
+    animateMoney($('dash-committed'), t.committedCents);
+    animateMoney($('dash-paid'), t.paidCents);
+    animateMoney($('dash-owed'), t.stillOwedCents);
+    animateMoney($('dash-remaining'), t.remainingCents);
     $('dash-remaining').classList.toggle('over', t.remainingCents < 0);
-    $('dash-perguest').textContent = t.costPerGuestCents !== null ? fmt(t.costPerGuestCents) : '—';
+    if (t.costPerGuestCents !== null) {
+      animateMoney($('dash-perguest'), t.costPerGuestCents);
+    } else {
+      $('dash-perguest').textContent = '—';
+      $('dash-perguest')._shownVal = undefined;
+    }
     var pct = Math.max(0, Math.min(100, t.pctUsed));
     $('ring-fill').style.strokeDashoffset = (326.7 * (1 - pct / 100)).toFixed(1);
-    $('dash-pct').textContent = (Math.round(t.pctUsed * 10) / 10) + '%';
+    $('ring-cover').style.strokeDashoffset = (-pct).toFixed(1);
+    animateNumber($('dash-pct'), t.pctUsed, function (v) { return (Math.round(v * 10) / 10) + '%'; });
     $('dash-bar').style.width = pct + '%';
     $('dash-bar').classList.toggle('over', t.overBudget);
+
+    /* Countdown ring: fills as the day approaches (365-day horizon),
+       with a petal at every twelfth that lights as it is passed. */
+    var cdFrac = days === null ? 0 : (days <= 0 ? 1 : 1 - Math.min(days, 365) / 365);
+    $('cd-ring-fill').style.strokeDashoffset = (100 * (1 - cdFrac)).toFixed(1);
+    var petalHost = $('cd-petals');
+    if (petalHost && !petalHost.childNodes.length) {
+      var petalSvg = '';
+      for (var pi = 0; pi < 12; pi++) {
+        petalSvg += '<path d="M0 -4.2 C 2.1 -1.6, 2.1 2.1, 0 4.6 C -2.1 2.1, -2.1 -1.6, 0 -4.2 Z" transform="rotate(' + (pi * 30) + ' 52 52) translate(52 6)"/>';
+      }
+      petalHost.innerHTML = petalSvg;
+    }
+    if (petalHost) {
+      Array.prototype.forEach.call(petalHost.childNodes, function (p, i) {
+        p.setAttribute('opacity', (i + 1) / 12 <= cdFrac ? '0.95' : '0.22');
+      });
+    }
+
+    /* Per-guest gauge: cost per guest vs the per-guest share of budget. */
+    var guestsN = B.guestsOf(s);
+    var budgetPerGuest = (guestsN > 0 && t.budgetCents > 0) ? t.budgetCents / guestsN : null;
+    var gaugeFill = $('gauge-fill');
+    if (t.costPerGuestCents !== null && budgetPerGuest) {
+      var ratio = t.costPerGuestCents / budgetPerGuest;
+      gaugeFill.style.strokeDashoffset = (100 * (1 - Math.min(1, ratio))).toFixed(1);
+      gaugeFill.classList.toggle('over', ratio > 1);
+      animateMoney($('gauge-val'), t.costPerGuestCents);
+      $('gauge-of').textContent = fmt(Math.round(budgetPerGuest));
+    } else {
+      gaugeFill.style.strokeDashoffset = 100;
+      gaugeFill.classList.remove('over');
+      $('gauge-val').textContent = '—';
+      $('gauge-val')._shownVal = undefined;
+      $('gauge-of').textContent = '—';
+    }
+
+    /* Composition bar: where the committed money goes, by category. */
+    var rollD = B.categoryRollups(record.items, s);
+    var bar = $('comp-bar'), legend = $('comp-legend');
+    if (!t.committedCents) {
+      bar.innerHTML = '';
+      legend.innerHTML = '<p class="comp-empty">Add budget lines and the mix appears here.</p>';
+    } else {
+      var segs = [], chips = [], ci = 0;
+      B.CATEGORIES.forEach(function (c) {
+        var r = rollD[c.id];
+        if (!r.committedCents) return;
+        var color = COMP_COLORS[ci++ % COMP_COLORS.length];
+        var w = r.committedCents / t.committedCents * 100;
+        segs.push('<div class="comp-seg" data-w="' + w.toFixed(2) + '" style="background:' + color + '"></div>');
+        chips.push('<span class="comp-chip"><span class="chip-ic" style="background:' + color + '">' + icon(c.id) + '</span>' +
+          esc(c.label) + ' <span class="chip-amt">' + fmt(r.committedCents) + ' · ' + Math.round(w) + '%</span></span>');
+      });
+      bar.innerHTML = segs.join('');
+      legend.innerHTML = chips.join('');
+      var segEls = bar.querySelectorAll('.comp-seg');
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          Array.prototype.forEach.call(segEls, function (el) {
+            el.style.width = el.getAttribute('data-w') + '%';
+          });
+        });
+      });
+    }
 
     var over = $('dash-over');
     over.hidden = !t.overBudget;
@@ -194,7 +320,8 @@
           '</div></div></div>';
       }).join('');
       return '<div class="cat-block">' +
-        '<div class="cat-head"><h3>' + esc(cat.label) + '</h3>' +
+        '<div class="cat-head"><span class="cat-title"><span class="cat-ic" aria-hidden="true">' + icon(cat.id) + '</span><h3>' + esc(cat.label) + '</h3></span>' +
+        '<span class="cat-rule" aria-hidden="true"></span>' +
         '<span class="cat-total">' + fmt(r.committedCents) + ' committed · ' + fmt(r.paidCents) + ' paid</span></div>' +
         rows + '</div>';
     }).join('');
@@ -269,8 +396,12 @@
         (p.paid ? 'Paid' : 'Due') + '</td></tr>';
     }).join('');
     $('print-sheet').innerHTML =
+      '<div class="ps-orn" aria-hidden="true"><svg viewBox="0 0 116 60">' +
+      '<g fill="none" stroke="#b23a5b" stroke-width="3"><circle cx="48" cy="38" r="15"/><circle cx="68" cy="38" r="15"/></g>' +
+      '<path d="M58 4 L51 14 L58 19 L65 14 Z" fill="none" stroke="#856a22" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M6 30 h26 M84 30 h26" stroke="#c9a24b" stroke-width="2"/></svg></div>' +
       '<h1>Wedding Budget' + (s.coupleNames ? ' — ' + esc(s.coupleNames) : '') + '</h1>' +
-      '<p>' + (s.weddingDate ? 'Wedding date: ' + B.dateLabel(s.weddingDate) + ' · ' : '') +
+      '<p class="ps-sub">' + (s.weddingDate ? 'Wedding date: ' + B.dateLabel(s.weddingDate) + ' · ' : '') +
       s.guestCount + ' guests · Printed ' + new Date().toLocaleDateString('en-US') + '</p>' +
       '<div class="ps-band">' +
       '<div><span>Total budget</span><strong>' + fmt(t.budgetCents) + '</strong></div>' +
@@ -644,6 +775,19 @@
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js').catch(function () { /* offline install is a bonus, not a requirement */ });
     });
+  }
+
+  /* Entrance: cards fade/slide in as they enter the viewport.
+     Progressive enhancement only — without IntersectionObserver, or
+     under prefers-reduced-motion, cards are simply visible. */
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('fx');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('inview'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.08 });
+    Array.prototype.forEach.call(document.querySelectorAll('.card'), function (c) { io.observe(c); });
   }
 
   fillSetup();

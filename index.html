@@ -12,6 +12,30 @@
 </head>
 <body>
 <header class="topbar">
+  <svg class="hero-art" viewBox="0 0 420 190" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <defs>
+      <g id="sprig">
+        <path d="M2 62 C 10 40, 26 22, 52 10" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M14 44 C 6 40, 2 32, 3 24 C 11 26, 16 33, 14 44 Z"/>
+        <path d="M26 30 C 20 22, 20 14, 24 7 C 30 13, 31 22, 26 30 Z"/>
+        <path d="M40 19 C 36 11, 38 4, 43 0 C 47 7, 46 15, 40 19 Z"/>
+        <circle cx="55" cy="9" r="3.4"/>
+        <circle cx="47" cy="17" r="2.4"/>
+      </g>
+      <path id="petal" d="M0 -11 C 6.5 -4, 6.5 6, 0 13 C -6.5 6, -6.5 -4, 0 -11 Z"/>
+    </defs>
+    <g class="hero-rings">
+      <circle cx="352" cy="98" r="56" fill="none" stroke-width="7"/>
+      <circle cx="392" cy="98" r="56" fill="none" stroke-width="7"/>
+      <path d="M372 22 L363 36 L372 43 L381 36 Z" fill="none" stroke-width="4" stroke-linejoin="round"/>
+    </g>
+    <use href="#sprig" class="sprig sprig-tr"/>
+    <use href="#sprig" class="sprig sprig-bl" transform="translate(420 190) scale(-1 -1)"/>
+    <use href="#petal" class="float-petal fp1" transform="translate(120 34) rotate(24) scale(0.8)"/>
+    <use href="#petal" class="float-petal fp2" transform="translate(196 138) rotate(-18) scale(0.6)"/>
+    <use href="#petal" class="float-petal fp3" transform="translate(268 26) rotate(40) scale(0.5)"/>
+    <use href="#petal" class="float-petal fp4" transform="translate(52 150) rotate(-32) scale(0.7)"/>
+  </svg>
   <div class="brand">
     <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
       <circle cx="19" cy="26" r="11" fill="none" stroke-width="3.4"/>
@@ -38,10 +62,24 @@
   <section id="dashboard" class="card">
     <h2><span class="kicker">Where the wedding stands</span>Dashboard</h2>
     <div id="dash-empty" class="empty-state">
-      <svg viewBox="0 0 64 64" class="empty-art" aria-hidden="true">
-        <circle cx="26" cy="36" r="13" fill="none" stroke-width="3"/>
-        <circle cx="39" cy="36" r="13" fill="none" stroke-width="3"/>
-        <path d="M32 8 L26 16 L32 20 L38 16 Z" fill="none" stroke-width="2.4" stroke-linejoin="round"/>
+      <svg viewBox="0 0 168 84" class="empty-art scene" aria-hidden="true">
+        <g class="ea-cake" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 74 h34 M12 74 v-11 h26 v11 M17 63 v-8 h16 v8"/>
+          <path d="M25 55 v-4"/>
+          <path d="M25 46.6 c1.6 -1.8, 1.6 -3.4, 0 -5.2 c-1.6 1.8 -1.6 3.4, 0 5.2 Z"/>
+          <circle cx="17" cy="68.5" r="0.6"/><circle cx="25" cy="68.5" r="0.6"/><circle cx="33" cy="68.5" r="0.6"/>
+        </g>
+        <g class="ea-rings" fill="none" stroke-width="3">
+          <circle cx="74" cy="50" r="17"/>
+          <circle cx="92" cy="50" r="17"/>
+          <path d="M83 12 L76 22 L83 27 L90 22 Z" stroke-width="2.4" stroke-linejoin="round"/>
+        </g>
+        <g class="ea-bouquet" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M138 46 L132 74 M138 46 L140 74 M138 46 L146 72"/>
+          <circle cx="130" cy="34" r="6.5"/><circle cx="142" cy="28" r="7"/><circle cx="152" cy="38" r="6"/>
+          <circle cx="136" cy="42" r="5.5"/><circle cx="148" cy="48" r="5"/>
+          <circle cx="142" cy="28" r="2.2"/><circle cx="130" cy="34" r="1.8"/><circle cx="152" cy="38" r="1.7"/>
+        </g>
       </svg>
       <p><strong>No wedding planned yet.</strong></p>
       <p>Set your date and total budget in Setup below, add your first budget line — or load one of the fictional sample weddings to watch the planner work.</p>
@@ -51,7 +89,17 @@
     </div>
     <div id="dash-body" hidden>
       <div id="countdown-banner" class="countdown-banner">
-        <div class="cd-main"><span id="cd-days">—</span><small id="cd-label">days to go</small></div>
+        <div class="cd-main">
+          <div class="cd-ringwrap">
+            <svg class="cd-ring" viewBox="0 0 104 104" aria-hidden="true">
+              <circle class="cd-track" cx="52" cy="52" r="46" pathLength="100"/>
+              <circle class="cd-fill" id="cd-ring-fill" cx="52" cy="52" r="46" pathLength="100"/>
+              <g class="cd-petals" id="cd-petals"></g>
+            </svg>
+            <span id="cd-days">—</span>
+          </div>
+          <small id="cd-label">days to go</small>
+        </div>
         <div class="cd-side">
           <p id="cd-names" class="cd-names"></p>
           <p id="cd-date" class="cd-date"></p>
@@ -62,6 +110,8 @@
           <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
             <circle class="ring-track" cx="60" cy="60" r="52"/>
             <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="52"/>
+            <circle class="ring-petals" cx="60" cy="60" r="52" pathLength="100"/>
+            <circle class="ring-cover" id="ring-cover" cx="60" cy="60" r="52" pathLength="100"/>
           </svg>
           <div class="ring-center">
             <span id="dash-pct">0%</span>
@@ -77,6 +127,27 @@
           <div><dt>Cost per guest</dt><dd id="dash-perguest">—</dd></div>
         </dl>
       </div>
+      <div class="dash-visuals">
+        <div class="gauge-wrap">
+          <svg class="gauge" viewBox="0 0 120 72" aria-hidden="true">
+            <path class="gauge-track" d="M10 66 A 52 52 0 0 1 110 66" pathLength="100"/>
+            <path class="gauge-fill" id="gauge-fill" d="M10 66 A 52 52 0 0 1 110 66" pathLength="100"/>
+            <g class="gauge-ticks">
+              <path d="M10 66 h7 M60 14 v7 M110 66 h-7"/>
+            </g>
+          </svg>
+          <div class="gauge-center">
+            <span id="gauge-val">—</span>
+            <small>per guest, of <span id="gauge-of">—</span> planned</small>
+          </div>
+          <p class="gauge-cap">Cost per guest against the per-guest share of the total budget</p>
+        </div>
+        <div class="comp-wrap">
+          <h3 class="mini-head">Where the money goes</h3>
+          <div id="comp-bar" class="comp-bar" role="img" aria-label="Budget composition by category"></div>
+          <div id="comp-legend" class="comp-legend"></div>
+        </div>
+      </div>
       <div class="progress-track" aria-hidden="true"><div id="dash-bar" class="progress-fill"></div></div>
       <p id="dash-over" class="over-line" hidden></p>
       <p id="dash-next" class="muted"></p>
@@ -91,6 +162,14 @@
     <p class="muted">Start with an estimate. When a vendor quotes you, add the quote — the plan switches to the real number everywhere. Per-guest lines (like catering) re-price themselves whenever your guest count changes.</p>
     <div id="category-list"></div>
     <div id="budget-empty" class="empty-state slim" hidden>
+      <svg viewBox="0 0 96 84" class="empty-art spot" aria-hidden="true">
+        <g class="ea-bouquet" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M48 44 L42 76 M48 44 L49 77 M48 44 L57 74"/>
+          <circle cx="38" cy="30" r="7.5"/><circle cx="51" cy="23" r="8"/><circle cx="63" cy="34" r="6.5"/>
+          <circle cx="45" cy="39" r="6"/><circle cx="58" cy="45" r="5.5"/>
+          <circle cx="51" cy="23" r="2.4"/><circle cx="38" cy="30" r="2"/><circle cx="63" cy="34" r="1.9"/>
+        </g>
+      </svg>
       <p>Nothing here yet. Add your first line with the form below — the venue is a good place to start.</p>
     </div>
 
@@ -137,6 +216,14 @@
     <div id="pay-summary" class="pay-summary"></div>
     <div id="payment-list"></div>
     <div id="payment-empty" class="empty-state slim" hidden>
+      <svg viewBox="0 0 96 84" class="empty-art spot" aria-hidden="true">
+        <g class="ea-cal" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="16" y="16" width="64" height="56" rx="6"/>
+          <path d="M16 32 h64 M30 8 v14 M66 8 v14"/>
+          <path d="M34 52 l9 9 l19 -19"/>
+          <circle cx="48" cy="24" r="1.4"/>
+        </g>
+      </svg>
       <p>No payments scheduled yet. When you book a vendor, add each deposit and balance here with its due date — the planner keeps the order (and the final-two-weeks pile-up) visible.</p>
     </div>
 
